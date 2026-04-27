@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import "./App.css";
+import { FaUser, FaTasks, FaEdit, FaTrash, FaPlus } from "react-icons/fa";
 
 function App() {
-  // STATE
+  const [menu, setMenu] = useState("tasks");
+
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -14,7 +16,7 @@ function App() {
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
 
-  // FETCH API DATA
+  // API
   useEffect(() => {
     fetch("https://jsonplaceholder.typicode.com/todos?_limit=5")
       .then((res) => res.json())
@@ -23,39 +25,30 @@ function App() {
           id: item.id,
           name: "Employee " + item.id,
           title: item.title,
-          description: "Sample task from API",
+          description: "Sample task",
           status: item.completed ? "Completed" : "Pending",
         }));
         setTasks(formatted);
       });
   }, []);
 
-  // HANDLE INPUT
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // ADD TASK (CREATE)
   const handleSubmit = (e) => {
     e.preventDefault();
 
     if (editId) {
-      // UPDATE
-      const updatedTasks = tasks.map((task) =>
+      const updated = tasks.map((task) =>
         task.id === editId ? { ...task, ...form } : task
       );
-      setTasks(updatedTasks);
+      setTasks(updated);
       setEditId(null);
     } else {
-      // CREATE
-      const newTask = {
-        id: Date.now(),
-        ...form,
-      };
-      setTasks([...tasks, newTask]);
+      setTasks([...tasks, { id: Date.now(), ...form }]);
     }
 
-    // RESET FORM
     setForm({
       name: "",
       title: "",
@@ -64,81 +57,91 @@ function App() {
     });
   };
 
-  // DELETE TASK
   const handleDelete = (id) => {
-    setTasks(tasks.filter((task) => task.id !== id));
+    setTasks(tasks.filter((t) => t.id !== id));
   };
 
-  // EDIT TASK
   const handleEdit = (task) => {
     setForm(task);
     setEditId(task.id);
+    setMenu("tasks"); // switch to form when editing
   };
 
-  // SEARCH FILTER
-  const filteredTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(search.toLowerCase())
+  const filteredTasks = tasks.filter((t) =>
+    t.title.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div className="container">
-      <h1>Employee Task Manager</h1>
+    <div className="app">
 
-      {/* SEARCH */}
-      <input
-        type="text"
-        placeholder="Search tasks..."
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      {/* SIDEBAR */}
+      <div className="sidebar">
+        <h2>Dashboard</h2>
 
-      {/* FORM */}
-      <form onSubmit={handleSubmit}>
-        <input
-          name="name"
-          placeholder="Employee Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="title"
-          placeholder="Task Title"
-          value={form.title}
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="description"
-          placeholder="Description"
-          value={form.description}
-          onChange={handleChange}
-        />
-
-        <select name="status" value={form.status} onChange={handleChange}>
-          <option>Pending</option>
-          <option>Completed</option>
-        </select>
-
-        <button type="submit">
-          {editId ? "Update Task" : "Add Task"}
+        <button onClick={() => setMenu("details")}>
+          <FaUser /> Employee Details
         </button>
-      </form>
 
-      {/* TASK LIST */}
-      <div className="task-list">
-        {filteredTasks.map((task) => (
-          <div key={task.id} className="task">
-            <h3>{task.name}</h3>
-            <p><b>{task.title}</b></p>
-            <p>{task.description}</p>
-            <p>Status: {task.status}</p>
+        <button onClick={() => setMenu("tasks")}>
+          <FaTasks /> Employee Tasks
+        </button>
+      </div>
 
-            <button onClick={() => handleEdit(task)}>Edit</button>
-            <button onClick={() => handleDelete(task.id)}>Delete</button>
-          </div>
-        ))}
+      {/* CONTENT */}
+      <div className="content">
+
+        {/* 🟢 EMPLOYEE TASK PAGE (ONLY FORM) */}
+        {menu === "tasks" && (
+          <>
+            <h1><FaTasks /> Add Employee Task</h1>
+
+            <input
+              placeholder="Search (optional)..."
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <form onSubmit={handleSubmit}>
+              <input name="name" placeholder="Employee Name" value={form.name} onChange={handleChange} required />
+              <input name="title" placeholder="Task Title" value={form.title} onChange={handleChange} required />
+              <input name="description" placeholder="Description" value={form.description} onChange={handleChange} />
+
+              <select name="status" value={form.status} onChange={handleChange}>
+                <option>Pending</option>
+                <option>Completed</option>
+              </select>
+
+              <button type="submit">
+                <FaPlus /> {editId ? "Update Task" : "Add Task"}
+              </button>
+            </form>
+          </>
+        )}
+
+        {/* 🔵 EMPLOYEE DETAILS PAGE (ALL TASKS HERE) */}
+        {menu === "details" && (
+          <>
+            <h2><FaUser /> Employee Details</h2>
+            <p>Total Employees: {tasks.length}</p>
+
+            {filteredTasks.map((task) => (
+              <div key={task.id} className="task">
+                <h3>{task.name}</h3>
+                <p><b>{task.title}</b></p>
+                <p>{task.description}</p>
+                <p>Status: {task.status}</p>
+
+                <button className="edit-btn" onClick={() => handleEdit(task)}>
+                  <FaEdit /> Edit
+                </button>
+
+                <button className="delete-btn" onClick={() => handleDelete(task.id)}>
+                  <FaTrash /> Delete
+                </button>
+              </div>
+            ))}
+          </>
+        )}
+
       </div>
     </div>
   );

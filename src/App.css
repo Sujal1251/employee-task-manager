@@ -1,26 +1,109 @@
-.container {
-  max-width: 600px;
-  margin: auto;
-  padding: 20px;
+body {
+  margin: 0;
   font-family: Arial;
 }
 
+/* LAYOUT */
+.app {
+  display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: linear-gradient(180deg, #667eea, #764ba2);
+  color: white;
+  padding: 20px;
+  height: 100vh;
+}
+
+.sidebar h2 {
+  margin-bottom: 20px;
+}
+
+.sidebar button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 8px;
+  background: white;
+  color: #333;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.sidebar button:hover {
+  background: #ffd369;
+}
+
+/* CONTENT */
+.content {
+  flex: 1;
+  padding: 20px;
+  background: #f4f6f9;
+}
+
+/* INPUT */
 input, select {
   display: block;
-  margin: 10px 0;
-  padding: 8px;
   width: 100%;
-}
-
-button {
-  margin: 5px;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.task {
-  border: 1px solid #ccc;
+  margin: 10px 0;
   padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+/* BUTTONS */
+button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 5px;
+  cursor: pointer;
+  border: none;
+}
+
+/* ADD BUTTON */
+button[type="submit"] {
+  background: #28a745;
+  color: white;
+}
+
+button[type="submit"]:hover {
+  background: #218838;
+}
+
+/* EDIT BUTTON */
+.edit-btn {
+  background: #007bff;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #0056b3;
+}
+
+/* DELETE BUTTON */
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #c82333;
+}
+
+.delete-btn:active {
+  background: #a71d2a;
+}
+
+/* TASK CARD */
+.task, .card {
+  background: white;
+  border-left: 5px solid #667eea;
+  padding: 15px;
   margin-top: 10px;
-  border-radius: 5px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
