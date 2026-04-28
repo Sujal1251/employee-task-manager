@@ -8,6 +8,32 @@ body {
   display: flex;
 }
 
+/* ── HAMBURGER BUTTON (hidden on desktop) ── */
+.hamburger {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 1100;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+/* ── OVERLAY (mobile only) ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 900;
+}
+
 /* SIDEBAR */
 .sidebar {
   width: 220px;
@@ -15,6 +41,7 @@ body {
   color: white;
   padding: 20px;
   height: 100vh;
+  flex-shrink: 0;
 }
 
 .sidebar h2 {
@@ -43,6 +70,7 @@ body {
   flex: 1;
   padding: 20px;
   background: #f4f6f9;
+  min-height: 100vh;
 }
 
 /* INPUT */
@@ -53,6 +81,7 @@ input, select {
   padding: 10px;
   border-radius: 6px;
   border: 1px solid #ccc;
+  box-sizing: border-box;
 }
 
 /* BUTTONS */
@@ -106,4 +135,68 @@ button[type="submit"]:hover {
   margin-top: 10px;
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* ════════════════════════════
+   TABLET  (≤ 900px)
+════════════════════════════ */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 180px;
+    padding: 16px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+}
+
+/* ════════════════════════════
+   MOBILE  (≤ 600px)
+════════════════════════════ */
+@media (max-width: 600px) {
+  /* Show hamburger */
+  .hamburger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Show overlay when sidebar is open */
+  .overlay {
+    display: block;
+  }
+
+  /* Sidebar slides in from the left */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    height: 100vh;
+    width: 220px;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar.sidebar--open {
+    transform: translateX(0);
+  }
+
+  /* Content takes full width; add top padding for hamburger */
+  .content {
+    width: 100%;
+    padding: 16px;
+    padding-top: 60px;
+    box-sizing: border-box;
+  }
+
+  /* Stack task card buttons */
+  .task button {
+    width: calc(50% - 10px);
+  }
+
+  h1, h2 {
+    font-size: 1.2rem;
+  }
 }

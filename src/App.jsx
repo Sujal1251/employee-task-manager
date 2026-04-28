@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import "./App.css";
-import { FaUser, FaTasks, FaEdit, FaTrash, FaPlus } from "react-icons/fa";
+import { FaUser, FaTasks, FaEdit, FaTrash, FaPlus, FaBars, FaTimes } from "react-icons/fa";
 
 function App() {
   const [menu, setMenu] = useState("tasks");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [tasks, setTasks] = useState([]);
   const [form, setForm] = useState({
@@ -49,12 +50,7 @@ function App() {
       setTasks([...tasks, { id: Date.now(), ...form }]);
     }
 
-    setForm({
-      name: "",
-      title: "",
-      description: "",
-      status: "Pending",
-    });
+    setForm({ name: "", title: "", description: "", status: "Pending" });
   };
 
   const handleDelete = (id) => {
@@ -64,7 +60,13 @@ function App() {
   const handleEdit = (task) => {
     setForm(task);
     setEditId(task.id);
-    setMenu("tasks"); // switch to form when editing
+    setMenu("tasks");
+    setSidebarOpen(false);
+  };
+
+  const handleMenuChange = (page) => {
+    setMenu(page);
+    setSidebarOpen(false);
   };
 
   const filteredTasks = tasks.filter((t) =>
@@ -74,15 +76,32 @@ function App() {
   return (
     <div className="app">
 
+      {/* HAMBURGER BUTTON — mobile only */}
+      <button
+        className="hamburger"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle menu"
+      >
+        {sidebarOpen ? <FaTimes /> : <FaBars />}
+      </button>
+
+      {/* OVERLAY — closes sidebar when tapping outside on mobile */}
+      {sidebarOpen && (
+        <div
+          className="overlay"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* SIDEBAR */}
-      <div className="sidebar">
+      <div className={`sidebar ${sidebarOpen ? "sidebar--open" : ""}`}>
         <h2>Dashboard</h2>
 
-        <button onClick={() => setMenu("details")}>
+        <button onClick={() => handleMenuChange("details")}>
           <FaUser /> Employee Details
         </button>
 
-        <button onClick={() => setMenu("tasks")}>
+        <button onClick={() => handleMenuChange("tasks")}>
           <FaTasks /> Employee Tasks
         </button>
       </div>
@@ -90,7 +109,6 @@ function App() {
       {/* CONTENT */}
       <div className="content">
 
-        {/* 🟢 EMPLOYEE TASK PAGE (ONLY FORM) */}
         {menu === "tasks" && (
           <>
             <h1><FaTasks /> Add Employee Task</h1>
@@ -117,7 +135,6 @@ function App() {
           </>
         )}
 
-        {/* 🔵 EMPLOYEE DETAILS PAGE (ALL TASKS HERE) */}
         {menu === "details" && (
           <>
             <h2><FaUser /> Employee Details</h2>
